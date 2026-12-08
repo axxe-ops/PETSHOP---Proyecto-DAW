@@ -2,6 +2,7 @@
 using SERVICIO;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -47,12 +48,30 @@ namespace GUI
         {
             try
             {
-                // Podés definir una ruta física por defecto en el servidor (ej: C:\BackupsPetShop\)
-                // o armar un nombre automático con fecha y hora.
+                string directorio = txtRutaBackup.Text.Trim();
+
+                if (string.IsNullOrEmpty(directorio))
+                {
+                    lblMensajeBackup.Text = "Por favor, ingresá una ruta de destino válida.";
+                    lblMensajeBackup.CssClass = "mensaje-error";
+                    return;
+                }
+
+                // que termine con barra invertida
+                if (!directorio.EndsWith("\\"))
+                {
+                    directorio += "\\";
+                }
+
+                //la creamos si no existe aun
+                if (!Directory.Exists(directorio))
+                {
+                    Directory.CreateDirectory(directorio);
+                }
+
 
                 string nombreArchivo = $"PetShop_Backup_{DateTime.Now:yyyyMMdd_HHmmss}.bak";
-                string directorio = @"C:\BackupsPetShop\";
-                string rutaCompleta = directorio + nombreArchivo;
+                string rutaCompleta = Path.Combine(directorio, nombreArchivo);
 
                 gestorBackup.RealizarBackup(rutaCompleta);
 

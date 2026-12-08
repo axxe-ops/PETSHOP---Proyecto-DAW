@@ -22,7 +22,17 @@
 
             <!-- SECCIÓN 1: CREAR BACKUP -->
             <div class="seccion-panel">
-                <h3>Generar Nuevo Respaldo (Full)</h3>
+                <h3>Generar Nuevo Backup</h3>
+                <div style="margin: 15px 0;">
+                    <label for="txtRutaBackup" style="font-weight: 600; color: #2c3e50; display: block; margin-bottom: 6px;">
+                        Carpeta de destino del respaldo:
+                    </label>
+                    <asp:TextBox ID="txtRutaBackup" runat="server" Text="D:\Backups\" placeholder="Ej: D:\Backups\" 
+                        style="width: 100%; max-width: 450px; padding: 9px 12px; border: 1px solid #bdc3c7; border-radius: 5px; font-size: 14px; box-sizing: border-box;" />
+                    <small style="display: block; color: #7f8c8d; margin-top: 5px;">
+                        Colocar ruta deseada, ej: C:\Users\Backups-Petshop\
+                    </small>
+                </div>
                 <asp:Button ID="btnHacerBackup" runat="server" Text="Crear Backup Full" OnClick="btnHacerBackup_Click" CssClass="btn btn-primary-custom" />
                 <asp:Label ID="lblMensajeBackup" runat="server" />
             </div>

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -60,9 +61,21 @@ namespace BE
 
         public string CalcularDVH()
         {
-            string cadena = $"{Id}{Nombre}{Tipo}{Precio}{StockActual}{StockMinimo}";
+            string precioStr = Precio.ToString("0.00", CultureInfo.InvariantCulture);
 
-            return SEGURIDAD.ENCRIPTADO.Hashear(cadena);
+            string hashNombre = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Nombre)).Substring(0, 6);
+            string hashTipo = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Tipo)).Substring(0, 6);
+            string hashPrecio = SEGURIDAD.ENCRIPTADO.Hashear(precioStr).Substring(0, 6);
+            string hashStockActual = SEGURIDAD.ENCRIPTADO.Hashear(StockActual.ToString()).Substring(0, 6);
+            string hashStockMinimo = SEGURIDAD.ENCRIPTADO.Hashear(StockMinimo.ToString()).Substring(0, 6);
+
+            string resultado = "Nombre:" + hashNombre + ";" +
+                               "Tipo:" + hashTipo + ";" +
+                               "Precio:" + hashPrecio + ";" +
+                               "StockActual:" + hashStockActual + ";" +
+                               "StockMinimo:" + hashStockMinimo;
+
+            return resultado;
         }
     }
 }

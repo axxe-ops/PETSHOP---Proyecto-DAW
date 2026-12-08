@@ -9,7 +9,7 @@ using System.Threading.Tasks;
 namespace DAL
 {
     public class ACCESO
-    {
+    {                                                                                      //Data Source=.;
         private string connectionString = @"Integrated Security=SSPI;Initial Catalog=PETSHOP;Data Source=localhost\SQLEXPRESS";
 
         public int Escribir(string nombreStoredProcedure, List<SqlParameter> parametros = null)

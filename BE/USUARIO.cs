@@ -68,8 +68,17 @@ namespace BE
 
         public string CalcularDVH()
         {
-            string datos = Id.ToString() + Nombre + Password + Permiso + Email + Telefono;
-            return SEGURIDAD.ENCRIPTADO.Hashear(datos);
+            string hashNombre = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Nombre)).Substring(0, 6);
+            string hashPassword = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Password)).Substring(0, 6);
+            string hashPermiso = SEGURIDAD.ENCRIPTADO.Hashear(Permiso.ToString()).Substring(0, 6);
+            string hashEmail = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Email)).Substring(0, 6);
+            string hashTelefono = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Telefono)).Substring(0, 6);
+
+            string resultado = "Nombre:" + hashNombre + ";" + "Password:" + hashPassword + ";" +
+                               "Permiso:" + hashPermiso + ";" +"Email:" + hashEmail + ";" +
+                               "Telefono:" + hashTelefono;
+
+            return resultado;
         }
     }
 }

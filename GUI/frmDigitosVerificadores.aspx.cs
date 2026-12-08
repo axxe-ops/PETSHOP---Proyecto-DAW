@@ -2,6 +2,8 @@
 using SERVICIO;
 using System;
 using System.Collections.Generic;
+using System.Data;
+using System.IO;
 using System.Linq;
 using System.Web;
 using System.Web.UI;
@@ -51,18 +53,18 @@ namespace GUI
                 string detalleErrores = string.Join(" | ", errores);
                 gestorBitacora.RegistrarBitacora("⚠️ ALERTA DE SEGURIDAD: Se detectaron inconsistencias en los Dígitos Verificadores. Errores: " + detalleErrores, 5);
 
-                // Transformamos los errores en una lista de objetos estructurados para la tabla
-                var listaErroresFormateada = errores.Select(e => {
-                    // Acá podemos separar el string o armar la estructura limpiamente
-                    return new
-                    {
-                        Tabla = "USUARIO",
-                        IdFila = e.Contains("ID") ? e.Split(' ')[3].Replace(":", "") : "Global",
-                        Incoherencia = e
-                    };
-                }).ToList();
+                DataTable dtErrores = new DataTable();
+                dtErrores.Columns.Add("Tabla");
+                dtErrores.Columns.Add("IdFila");
+                dtErrores.Columns.Add("Incoherencia");
 
-                gvAlterados.DataSource = listaErroresFormateada;
+                foreach (string err in errores)
+                {
+                    string[] partes = err.Split('|');
+                    dtErrores.Rows.Add(partes[0], partes[1], partes[2]);
+                }
+
+                gvAlterados.DataSource = dtErrores;
                 gvAlterados.DataBind();
 
                 btnVolver.Visible = false;
@@ -99,6 +101,8 @@ namespace GUI
 
                 if (listaBackups == null || listaBackups.Count == 0)
                 {
+                    pnlEstadoBD.CssClass = "panel-estado estado-error";
+                    lblEstadoBD.Text = "⚠️ No se encontró ningún archivo .bak válido en el disco. Generá un backup primero desde Gestión de Backups.";
                     return;
                 }
 
@@ -109,6 +113,10 @@ namespace GUI
 
                 BE.USUARIO usuarioActual = SESSION_MANAGER.ObtenerInstancia().ObtenerUsuario();
                 gestorBitacora.RegistrarBitacora("El Webmaster " + usuarioActual.Nombre + " restauró la base de datos automáticamente desde el panel de Dígitos Verificadores usando: " + rutaUltimoBackup, 5);
+
+                gvAlterados.DataSource = null;
+                gvAlterados.DataBind();
+                btnVolver.Visible = true;
 
                 lblEstadoBD.Text = "✔️ ¡Base de datos restaurada con éxito utilizando el último backup!";
                 pnlEstadoBD.CssClass = "panel-estado alerta-exito"; // Ajusta a tu clase CSS de éxito si la tienes

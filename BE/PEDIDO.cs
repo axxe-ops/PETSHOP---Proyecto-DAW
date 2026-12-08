@@ -64,14 +64,26 @@ namespace BE
 
         public string CalcularDVH()
         {
-            string clienteId = Cliente != null ? Cliente.Id.ToString() : "";
+            string clienteId = "";
+            if (Cliente != null)
+            {
+                clienteId = Cliente.Id.ToString();
+            }
 
-            // Forzamos el formato numérico con punto para que coincida siempre
+            string fechaStr = Fecha.ToString("yyyyMMddHHmmss");
             string montoStr = MontoTotal.ToString("0.00", CultureInfo.InvariantCulture);
 
-            string cadena = $"{Id}{Fecha:yyyyMMddHHmmss}{clienteId}{montoStr}{Estado}";
+            string hashFecha = SEGURIDAD.ENCRIPTADO.Hashear(fechaStr).Substring(0, 6);
+            string hashCliente = SEGURIDAD.ENCRIPTADO.Hashear(clienteId).Substring(0, 6);
+            string hashMonto = SEGURIDAD.ENCRIPTADO.Hashear(montoStr).Substring(0, 6);
+            string hashEstado = SEGURIDAD.ENCRIPTADO.Hashear(Convert.ToString(Estado)).Substring(0, 6);
 
-            return SEGURIDAD.ENCRIPTADO.Hashear(cadena);
+            string resultado = "Fecha:" + hashFecha + ";" +
+                               "Cliente:" + hashCliente + ";" +
+                               "MontoTotal:" + hashMonto + ";" +
+                               "Estado:" + hashEstado;
+
+            return resultado;
         }
     }
 }

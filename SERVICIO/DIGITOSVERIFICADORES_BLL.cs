@@ -41,22 +41,64 @@ namespace SERVICIO
             foreach (var item in lista)
             {
                 string dvhCalculado = item.CalcularDVH();
-
-                if (item.Dvh != dvhCalculado)
+                
+                // comprobar si se insertó una fila
+                if (string.IsNullOrEmpty(item.Dvh))
                 {
-                    errores.Add($"[Tabla: {nombreTabla}] ID {item.Id}: DVH incorrecto. BD: {item.Dvh} | Calculado: {dvhCalculado}");
+                    errores.Add(nombreTabla + "|" + item.Id + "|Problema de inserción: se agregó este registro directamente en la base de datos por fuera del sistema.");
                 }
 
-                int valorNumericoFila = 0;
-                int.TryParse(dvhCalculado, out valorNumericoFila);
-                sumaDVH += valorNumericoFila;
+                // comprobar si modificaron un dato
+                else if (item.Dvh != dvhCalculado)
+                {
+                    string[] partesGuardadas = item.Dvh.Split(';');
+                    string[] partesCalculadas = dvhCalculado.Split(';');
+                    string camposCambiados = "";
+
+                    if (partesGuardadas.Length == partesCalculadas.Length)
+                    {
+                        for (int i = 0; i < partesCalculadas.Length; i++)
+                        {
+                            if (partesGuardadas[i] != partesCalculadas[i])
+                            {
+                                // Cortamos por ":" para quedarnos solo con el nombre del campo (ej: "Nombre")
+                                string nombreCampo = partesCalculadas[i].Split(':')[0];
+
+                                if (camposCambiados == "")
+                                {
+                                    camposCambiados = nombreCampo;
+                                }
+                                else
+                                {
+                                    camposCambiados = camposCambiados + ", " + nombreCampo;
+                                }
+                            }
+                        }
+                    }
+
+                    if (camposCambiados != "")
+                    {
+                        errores.Add(nombreTabla + "|" + item.Id + "|Problema de modificación: se alteró el campo '" + camposCambiados + "' directamente en la base de datos.");
+                    }
+                    else
+                    {
+                        errores.Add(nombreTabla + "|" + item.Id + "|Problema de modificación: se alteró el registro o su dígito verificador en la base de datos.");
+                    }
+                }
+
+                // Sumamos el valor numérico de cada letra del DVH para el DVV vertical
+                foreach (char letra in dvhCalculado)
+                {
+                    sumaDVH = sumaDVH + (int)letra;
+                }                
             }
 
             int dvvBase = mapperDigitos.ObtenerDVV(nombreTabla);
 
-            if (sumaDVH != dvvBase)
+            // comprobar si borraron una fila
+            if (sumaDVH != dvvBase && errores.Count == 0)
             {
-                errores.Add($"[Tabla: {nombreTabla}] Error DVV: La suma vertical no coincide con la base de datos.");
+                errores.Add(nombreTabla + "|Tabla completa| Problema de eliminación: se borró una fila de la tabla por fuera del sistema.");
             }
 
             return errores;
@@ -75,7 +117,10 @@ namespace SERVICIO
                 mapperDigitos.ActualizarDVH("USUARIO", item.Id, nuevoDvh);
 
                 int valorNumericoFila = 0;
-                int.TryParse(nuevoDvh, out valorNumericoFila);
+                foreach (char letra in nuevoDvh)
+                {
+                    sumaDVH = sumaDVH + (int)letra;
+                }
                 sumaDVH += valorNumericoFila;
             }
 
@@ -93,7 +138,10 @@ namespace SERVICIO
                 mapperDigitos.ActualizarDVH("PRODUCTO", item.Id, nuevoDvh);
 
                 int valorNumericoFila = 0;
-                int.TryParse(nuevoDvh, out valorNumericoFila);
+                foreach (char letra in nuevoDvh)
+                {
+                    sumaDVHProductos = sumaDVHProductos + (int)letra;
+                }
                 sumaDVHProductos += valorNumericoFila;
             }
             mapperDigitos.ActualizarDVV("PRODUCTO", sumaDVHProductos);
@@ -110,7 +158,10 @@ namespace SERVICIO
                 mapperDigitos.ActualizarDVH("PEDIDO", item.Id, nuevoDvh);
 
                 int valorNumericoFila = 0;
-                int.TryParse(nuevoDvh, out valorNumericoFila);
+                foreach (char letra in nuevoDvh)
+                {
+                    sumaDVHPedidos = sumaDVHPedidos + (int)letra;
+                }
                 sumaDVHPedidos += valorNumericoFila;
             }
             mapperDigitos.ActualizarDVV("PEDIDO", sumaDVHPedidos);
